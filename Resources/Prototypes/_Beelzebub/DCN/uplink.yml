@@ -2,7 +2,7 @@
   parent: BaseUplinkRadio
   id: ContractorUplinkRadio100 # Mono
   name: "Аплинк DCN"
-  description: Подозрительное, но новое радио.
+  description: Подозрительное, но новое радио.  
   suffix: 100 TC
   components:
   - type: Store

@@ -17,7 +17,7 @@
   - Solar
   addComponents:
   - type: SolarPoweredGrid
-    doNotCull: false
+    doNotCull: true
 
 - type: gameMap
   id: Abyss
