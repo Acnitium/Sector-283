@@ -40,9 +40,6 @@ public sealed partial class AutoExtendRuleSystem : EntitySystem
                 continue;
             extendRule.UpdateAccumulator -= extendRule.RecheckDelay;
 
-            // Forge-Change: tracked entities (e.g. event grids) may already be deleted.
-            extendRule.Entities.RemoveAll(e => TerminatingOrDeleted(e));
-
             var hasNearbyPlayer = false;
             foreach (var entUid in extendRule.Entities)
             {

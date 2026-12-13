@@ -200,19 +200,10 @@ public partial class SharedGunSystem
 
     private void OnRevolverGetState(EntityUid uid, RevolverAmmoProviderComponent component, ref ComponentGetState args)
     {
-        // Forge-Change-Start: slots can still reference deleted cartridges. This runs on parallel PVS threads,
-        // so send those as empty instead of resolving metadata of deleted entities.
-        var ammoSlots = new List<NetEntity?>(component.AmmoSlots.Count);
-        foreach (var slot in component.AmmoSlots)
-        {
-            ammoSlots.Add(slot is { } ammo && !TerminatingOrDeleted(ammo) ? GetNetEntity(ammo) : null);
-        }
-        // Forge-Change-End
-
         args.State = new RevolverAmmoProviderComponentState
         {
             CurrentIndex = component.CurrentIndex,
-            AmmoSlots = ammoSlots, // Forge-Change
+            AmmoSlots = GetNetEntityList(component.AmmoSlots),
             Chambers = component.Chambers,
         };
     }

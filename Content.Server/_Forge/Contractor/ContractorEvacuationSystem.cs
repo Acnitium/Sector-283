@@ -227,7 +227,7 @@ public sealed partial class ContractorEvacuationSystem : EntitySystem
         {
             for (int i = 0; i < spiralSteps; i++)
             {
-                var angle = (float)i / spiralSteps * MathF.Tau;
+                var angle = (float)i / spiralSteps * MathHelper.TwoPi;
                 var offset = new Vector2(
                     (float)Math.Cos(angle) * stepSize * step,
                     (float)Math.Sin(angle) * stepSize * step);

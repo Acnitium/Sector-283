@@ -19,6 +19,7 @@ namespace Content.Server.Atmos.EntitySystems
             SubscribeLocalEvent<AirtightComponent, ComponentInit>(OnAirtightInit);
             SubscribeLocalEvent<AirtightComponent, ComponentShutdown>(OnAirtightShutdown);
             SubscribeLocalEvent<AirtightComponent, AnchorStateChangedEvent>(OnAirtightPositionChanged);
+            SubscribeLocalEvent<AirtightComponent, ReAnchorEvent>(OnAirtightReAnchor);
             SubscribeLocalEvent<AirtightComponent, MoveEvent>(OnAirtightMoved);
         }
 
@@ -51,7 +52,6 @@ namespace Content.Server.Atmos.EntitySystems
         private void OnAirtightPositionChanged(EntityUid uid, AirtightComponent airtight, ref AnchorStateChangedEvent args)
         {
             var xform = Transform(uid);
-            var oldPosition = airtight.LastPosition; // Forge-Change: RT 298 removed ReAnchorEvent
 
             if (!TryComp(xform.GridUid, out MapGridComponent? grid))
                 return;
@@ -66,15 +66,19 @@ namespace Content.Server.Atmos.EntitySystems
 
             var airtightEv = new AirtightChanged(uid, airtight, false, (gridId.Value, tilePos));
             RaiseLocalEvent(uid, ref airtightEv, true);
+        }
 
-            // Forge-Change-Start: RT 298 removed ReAnchorEvent, invalidate the old tile on reanchor
-            if (oldPosition != default && oldPosition != airtight.LastPosition)
+        private void OnAirtightReAnchor(EntityUid uid, AirtightComponent airtight, ref ReAnchorEvent args)
+        {
+            foreach (var gridId in new[] { args.OldGrid, args.Grid })
             {
-                InvalidatePosition(oldPosition.Grid, oldPosition.Tile);
-                var oldAirtightEv = new AirtightChanged(uid, airtight, false, oldPosition);
-                RaiseLocalEvent(uid, ref oldAirtightEv, true);
+                // Update and invalidate new position.
+                airtight.LastPosition = (gridId, args.TilePos);
+                InvalidatePosition(gridId, args.TilePos);
+
+                var airtightEv = new AirtightChanged(uid, airtight, false, (gridId, args.TilePos));
+                RaiseLocalEvent(uid, ref airtightEv, true);
             }
-            // Forge-Change-End
         }
 
         private void OnAirtightMoved(Entity<AirtightComponent> ent, ref MoveEvent ev)
